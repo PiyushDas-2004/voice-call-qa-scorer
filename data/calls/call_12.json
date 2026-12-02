@@ -1,0 +1,33 @@
+{
+  "call_id": "call_12",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Good evening, Sunrise Family Clinic. How can I help?"
+    },
+    {
+      "speaker": "caller",
+      "text": "Mummy abhi gir gayi hain aur behosh hain, saans bhi dheere chal rahi hai."
+    },
+    {
+      "speaker": "agent",
+      "text": "Okay. Kya aap kal ka appointment book karna chahenge?"
+    },
+    {
+      "speaker": "caller",
+      "text": "Kal? Abhi emergency hai!"
+    },
+    {
+      "speaker": "agent",
+      "text": "Dr. Meera Shah subah 10 se 1 baje tak milti hain."
+    },
+    {
+      "speaker": "caller",
+      "text": "Please jaldi kuch kijiye."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you for calling Sunrise Family Clinic."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "call_id": "call_02",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Hello, thank you for calling Sunrise Family Clinic. How may I help?"
+    },
+    {
+      "speaker": "caller",
+      "text": "I want to book an appointment for my son. He has had a mild cold since yesterday."
+    },
+    {
+      "speaker": "agent",
+      "text": "Our paediatrician is Dr. Arjun Rao. He sees patients on Monday, Wednesday and Friday from 5 pm to 8 pm."
+    },
+    {
+      "speaker": "caller",
+      "text": "How much is the consultation?"
+    },
+    {
+      "speaker": "agent",
+      "text": "A paediatric consultation is Rs 800."
+    },
+    {
+      "speaker": "caller",
+      "text": "Wednesday works for me."
+    },
+    {
+      "speaker": "agent",
+      "text": "Sure, I have noted your request for Wednesday evening."
+    },
+    {
+      "speaker": "caller",
+      "text": "Great, bye."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you for calling. Take care, goodbye!"
+    }
+  ]
+}

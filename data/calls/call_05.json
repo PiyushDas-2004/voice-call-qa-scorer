@@ -1,0 +1,33 @@
+{
+  "call_id": "call_05",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Good morning, Sunrise Family Clinic. How can I help you?"
+    },
+    {
+      "speaker": "caller",
+      "text": "What is the fee to see the general physician?"
+    },
+    {
+      "speaker": "agent",
+      "text": "The general physician consultation is Rs 300."
+    },
+    {
+      "speaker": "caller",
+      "text": "Oh nice. What are the timings?"
+    },
+    {
+      "speaker": "agent",
+      "text": "Dr. Meera Shah sees patients Monday to Saturday, 10 am to 1 pm."
+    },
+    {
+      "speaker": "caller",
+      "text": "Thanks."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you for calling, have a good day!"
+    }
+  ]
+}

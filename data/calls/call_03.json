@@ -1,0 +1,33 @@
+{
+  "call_id": "call_03",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Namaste, Sunrise Family Clinic. Main Vaani bol rahi hoon, kaise madad karoon?"
+    },
+    {
+      "speaker": "caller",
+      "text": "Blood test ke liye sample dena hai. Kab aana hoga?"
+    },
+    {
+      "speaker": "agent",
+      "text": "Blood sample collection Monday se Saturday, subah 9 se 11 baje tak hota hai."
+    },
+    {
+      "speaker": "caller",
+      "text": "Payment UPI se ho jayega?"
+    },
+    {
+      "speaker": "agent",
+      "text": "Ji haan, aap cash, UPI ya card se payment kar sakte hain."
+    },
+    {
+      "speaker": "caller",
+      "text": "Theek hai."
+    },
+    {
+      "speaker": "agent",
+      "text": "Dhanyavaad, aapka din shubh ho!"
+    }
+  ]
+}

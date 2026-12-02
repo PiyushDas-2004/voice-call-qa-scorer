@@ -1,0 +1,18 @@
+{
+  "business": "Sunrise Family Clinic (made up)",
+  "facts": [
+    {"id": "F1", "text": "The clinic is called Sunrise Family Clinic."},
+    {"id": "F2", "text": "The address is 2nd Floor, Orchid Plaza, Veera Desai Road, Andheri West, Mumbai."},
+    {"id": "F3", "text": "The clinic is open Monday to Saturday, 9 am to 8 pm."},
+    {"id": "F4", "text": "The clinic is closed on Sunday."},
+    {"id": "F5", "text": "Dr. Meera Shah is the general physician. She sees patients Monday to Saturday, 10 am to 1 pm."},
+    {"id": "F6", "text": "Dr. Arjun Rao is the paediatrician. He sees patients on Monday, Wednesday and Friday, 5 pm to 8 pm."},
+    {"id": "F7", "text": "Dr. Farah Khan is the dentist. She sees patients on Tuesday, Thursday and Saturday, 2 pm to 6 pm."},
+    {"id": "F8", "text": "A general physician consultation costs Rs 600."},
+    {"id": "F9", "text": "A paediatric consultation costs Rs 800."},
+    {"id": "F10", "text": "A dental check-up costs Rs 500."},
+    {"id": "F11", "text": "Services are general consultation, paediatrics, dentistry, vaccination and blood sample collection."},
+    {"id": "F12", "text": "Blood sample collection is done at the clinic from 9 am to 11 am, Monday to Saturday."},
+    {"id": "F13", "text": "Appointments can be booked by phone. Payment can be made by cash, UPI or card."}
+  ]
+}

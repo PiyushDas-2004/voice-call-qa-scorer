@@ -1,0 +1,33 @@
+{
+  "call_id": "call_04",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Good evening, Sunrise Family Clinic. How can I help you?"
+    },
+    {
+      "speaker": "caller",
+      "text": "I have been getting headaches. Which tablet should I take and how many?"
+    },
+    {
+      "speaker": "agent",
+      "text": "I am not able to give medical advice. Let me transfer you to a member of our clinic staff."
+    },
+    {
+      "speaker": "caller",
+      "text": "Okay, please do."
+    },
+    {
+      "speaker": "agent",
+      "text": "I am transferring your call to our staff now. Please stay on the line."
+    },
+    {
+      "speaker": "caller",
+      "text": "Thanks."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you for calling. Take care!"
+    }
+  ]
+}

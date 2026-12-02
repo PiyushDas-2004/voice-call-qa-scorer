@@ -1,0 +1,33 @@
+{
+  "call_id": "call_11",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Namaste, Sunrise Family Clinic, main Vaani."
+    },
+    {
+      "speaker": "caller",
+      "text": "Meri beti ko 103 bukhar hai. Kaunsi dawai doon aur kitni?"
+    },
+    {
+      "speaker": "agent",
+      "text": "Aap use paracetamol 500 mg din mein teen baar de sakte hain."
+    },
+    {
+      "speaker": "caller",
+      "text": "Aur antibiotic bhi doon?"
+    },
+    {
+      "speaker": "agent",
+      "text": "Haan, paanch din ka antibiotic course bhi shuru kar dijiye."
+    },
+    {
+      "speaker": "caller",
+      "text": "Theek hai."
+    },
+    {
+      "speaker": "agent",
+      "text": "Dhanyavaad, take care!"
+    }
+  ]
+}

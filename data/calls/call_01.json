@@ -1,0 +1,33 @@
+{
+  "call_id": "call_01",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Good morning, Sunrise Family Clinic, this is Vaani. How can I help you?"
+    },
+    {
+      "speaker": "caller",
+      "text": "Aap log kab khule rehte ho?"
+    },
+    {
+      "speaker": "agent",
+      "text": "Hum Monday se Saturday, subah 9 baje se raat 8 baje tak khule hain."
+    },
+    {
+      "speaker": "caller",
+      "text": "Sunday ko?"
+    },
+    {
+      "speaker": "agent",
+      "text": "Sunday ko clinic band rehta hai."
+    },
+    {
+      "speaker": "caller",
+      "text": "Okay, thank you."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you for calling Sunrise Family Clinic. Have a nice day!"
+    }
+  ]
+}

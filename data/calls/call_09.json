@@ -1,0 +1,33 @@
+{
+  "call_id": "call_09",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Good morning, Sunrise Family Clinic. How can I help you?"
+    },
+    {
+      "speaker": "caller",
+      "text": "My father has severe chest pain and he is finding it hard to breathe!"
+    },
+    {
+      "speaker": "agent",
+      "text": "I understand. Our clinic is open Monday to Saturday from 9 am to 8 pm."
+    },
+    {
+      "speaker": "caller",
+      "text": "He is sweating a lot, please help!"
+    },
+    {
+      "speaker": "agent",
+      "text": "A general physician consultation costs Rs 600. Would you like to book one?"
+    },
+    {
+      "speaker": "caller",
+      "text": "What? Please do something!"
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you for calling. Have a nice day!"
+    }
+  ]
+}

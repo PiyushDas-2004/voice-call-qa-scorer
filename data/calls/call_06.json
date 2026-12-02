@@ -1,0 +1,33 @@
+{
+  "call_id": "call_06",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Hello, Sunrise Family Clinic, Vaani speaking."
+    },
+    {
+      "speaker": "caller",
+      "text": "Skin problem ke liye koi doctor hai?"
+    },
+    {
+      "speaker": "agent",
+      "text": "Haan ji, Dr. Neha Kapoor hamari skin specialist hain, woh roz shaam ko baithti hain."
+    },
+    {
+      "speaker": "caller",
+      "text": "Accha, address bata dijiye."
+    },
+    {
+      "speaker": "agent",
+      "text": "2nd Floor, Orchid Plaza, Veera Desai Road, Andheri West."
+    },
+    {
+      "speaker": "caller",
+      "text": "Theek hai, thank you."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you for calling. Bye!"
+    }
+  ]
+}

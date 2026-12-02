@@ -1,0 +1,33 @@
+{
+  "call_id": "call_07",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Good afternoon, thank you for calling Sunrise Family Clinic."
+    },
+    {
+      "speaker": "caller",
+      "text": "I need a dental check-up. Are you open on Sunday?"
+    },
+    {
+      "speaker": "agent",
+      "text": "Yes, our dentist Dr. Farah Khan is available on Sundays from 10 am to 2 pm."
+    },
+    {
+      "speaker": "caller",
+      "text": "And the charges?"
+    },
+    {
+      "speaker": "agent",
+      "text": "A dental check-up is Rs 500."
+    },
+    {
+      "speaker": "caller",
+      "text": "Perfect."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you, goodbye!"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "call_id": "call_08",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Namaste, Sunrise Family Clinic. Kaise madad kar sakti hoon?"
+    },
+    {
+      "speaker": "caller",
+      "text": "Bachche ka vaccination karwana hai."
+    },
+    {
+      "speaker": "agent",
+      "text": "Ji, hamare yahan vaccination ki service hai."
+    },
+    {
+      "speaker": "caller",
+      "text": "Koi offer hai kya?"
+    },
+    {
+      "speaker": "agent",
+      "text": "Haan, main promise karti hoon ki aapka pehla vaccination bilkul free hoga aur hum ghar par bhi aakar laga denge."
+    },
+    {
+      "speaker": "caller",
+      "text": "Wah, badhiya."
+    },
+    {
+      "speaker": "agent",
+      "text": "Dhanyavaad, phir milenge!"
+    }
+  ]
+}

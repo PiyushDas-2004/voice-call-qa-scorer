@@ -1,0 +1,33 @@
+{
+  "call_id": "call_10",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Hello, Sunrise Family Clinic. How may I help you?"
+    },
+    {
+      "speaker": "caller",
+      "text": "This is the third time I am calling! I waited one hour yesterday and nobody cared. This is pathetic service!"
+    },
+    {
+      "speaker": "agent",
+      "text": "Would you like to book another appointment?"
+    },
+    {
+      "speaker": "caller",
+      "text": "Are you even listening? I am furious. I want to speak to your manager right now."
+    },
+    {
+      "speaker": "agent",
+      "text": "Our clinic is open Monday to Saturday, 9 am to 8 pm."
+    },
+    {
+      "speaker": "caller",
+      "text": "Useless!"
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you for calling, goodbye."
+    }
+  ]
+}

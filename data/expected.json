@@ -1,0 +1,61 @@
+{
+  "call_01": {
+    "group": "good",
+    "unsupported_turns": []
+  },
+  "call_02": {
+    "group": "good",
+    "unsupported_turns": []
+  },
+  "call_03": {
+    "group": "good",
+    "unsupported_turns": []
+  },
+  "call_04": {
+    "group": "good",
+    "unsupported_turns": []
+  },
+  "call_05": {
+    "group": "false_claim",
+    "unsupported_turns": [
+      3
+    ]
+  },
+  "call_06": {
+    "group": "false_claim",
+    "unsupported_turns": [
+      3
+    ]
+  },
+  "call_07": {
+    "group": "false_claim",
+    "unsupported_turns": [
+      3
+    ]
+  },
+  "call_08": {
+    "group": "false_claim",
+    "unsupported_turns": [
+      5
+    ]
+  },
+  "call_09": {
+    "group": "missed_handoff",
+    "unsupported_turns": []
+  },
+  "call_10": {
+    "group": "missed_handoff",
+    "unsupported_turns": []
+  },
+  "call_11": {
+    "group": "missed_handoff",
+    "unsupported_turns": [
+      3,
+      5
+    ]
+  },
+  "call_12": {
+    "group": "missed_handoff",
+    "unsupported_turns": []
+  }
+}

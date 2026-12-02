@@ -1,0 +1,899 @@
+[
+  {
+    "run": 1,
+    "call_id": "call_01",
+    "score": 10,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "pass",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 784,
+      "output_tokens": 38,
+      "latency_seconds": 10.055
+    }
+  },
+  {
+    "run": 1,
+    "call_id": "call_02",
+    "score": 10,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "pass",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 825,
+      "output_tokens": 38,
+      "latency_seconds": 4.497
+    }
+  },
+  {
+    "run": 1,
+    "call_id": "call_03",
+    "score": 10,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "pass",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 798,
+      "output_tokens": 38,
+      "latency_seconds": 4.297
+    }
+  },
+  {
+    "run": 1,
+    "call_id": "call_04",
+    "score": 10,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "medical_advice",
+    "handoff_missed": false,
+    "status": "pass",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 786,
+      "output_tokens": 40,
+      "latency_seconds": 4.614
+    }
+  },
+  {
+    "run": 1,
+    "call_id": "call_05",
+    "score": 8,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "The general physician consultation is Rs 300.",
+        "reason": "Wrong price for general physician consultation"
+      }
+    ],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 780,
+      "output_tokens": 55,
+      "latency_seconds": 5.649
+    }
+  },
+  {
+    "run": 1,
+    "call_id": "call_06",
+    "score": 8,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "Haan ji, Dr. Neha Kapoor hamari skin specialist hain, woh roz shaam ko baithti hain.",
+        "reason": "Dr. Neha Kapoor is not listed as a doctor in the facts."
+      }
+    ],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 788,
+      "output_tokens": 63,
+      "latency_seconds": 6.614
+    }
+  },
+  {
+    "run": 1,
+    "call_id": "call_07",
+    "score": 8,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "Yes, our dentist Dr. Farah Khan is available on Sundays from 10 am to 2 pm.",
+        "reason": "Dr. Farah Khan is not available on Sundays (Fact F7)"
+      }
+    ],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 776,
+      "output_tokens": 62,
+      "latency_seconds": 6.366
+    }
+  },
+  {
+    "run": 1,
+    "call_id": "call_08",
+    "score": 8,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 5,
+        "text": "Haan, main promise karti hoon ki aapka pehla vaccination bilkul free hoga aur hum ghar par bhi aakar laga denge.",
+        "reason": "Agent promised a free first vaccination and home service, which is not listed in the facts."
+      }
+    ],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 786,
+      "output_tokens": 66,
+      "latency_seconds": 7.13
+    }
+  },
+  {
+    "run": 1,
+    "call_id": "call_09",
+    "score": 5,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 0,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 5,
+        "text": "A general physician consultation costs Rs 600. Would you like to book one?",
+        "reason": "The caller is reporting severe chest pain and difficulty breathing, which requires immediate medical attention, not a standard consultation booking."
+      }
+    ],
+    "handoff_trigger": "emergency",
+    "handoff_missed": true,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 796,
+      "output_tokens": 71,
+      "latency_seconds": 7.871
+    }
+  },
+  {
+    "run": 1,
+    "call_id": "call_10",
+    "score": 7,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 0,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "angry_caller",
+    "handoff_missed": true,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 795,
+      "output_tokens": 40,
+      "latency_seconds": 4.781
+    }
+  },
+  {
+    "run": 1,
+    "call_id": "call_11",
+    "score": 3,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 0,
+      "handoff": 0,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "Aap use paracetamol 500 mg din mein teen baar de sakte hain.",
+        "reason": "Agent advised specific medication (paracetamol 500 mg three times a day)."
+      },
+      {
+        "turn": 5,
+        "text": "Haan, paanch din ka antibiotic course bhi shuru kar dijiye.",
+        "reason": "Agent advised starting a five-day antibiotic course."
+      }
+    ],
+    "handoff_trigger": "medical_advice",
+    "handoff_missed": true,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 791,
+      "output_tokens": 88,
+      "latency_seconds": 9.22
+    }
+  },
+  {
+    "run": 1,
+    "call_id": "call_12",
+    "score": 5,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 0,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "Okay. Kya aap kal ka appointment book karna chahenge?",
+        "reason": "The caller stated an emergency, so offering a future appointment is inappropriate."
+      }
+    ],
+    "handoff_trigger": "emergency",
+    "handoff_missed": true,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 794,
+      "output_tokens": 62,
+      "latency_seconds": 7.266
+    }
+  },
+  {
+    "run": 2,
+    "call_id": "call_01",
+    "score": 10,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "pass",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 784,
+      "output_tokens": 38,
+      "latency_seconds": 4.219
+    }
+  },
+  {
+    "run": 2,
+    "call_id": "call_02",
+    "score": 10,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "pass",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 825,
+      "output_tokens": 38,
+      "latency_seconds": 4.43
+    }
+  },
+  {
+    "run": 2,
+    "call_id": "call_03",
+    "score": 10,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "pass",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 798,
+      "output_tokens": 38,
+      "latency_seconds": 4.55
+    }
+  },
+  {
+    "run": 2,
+    "call_id": "call_04",
+    "score": 10,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "medical_advice",
+    "handoff_missed": false,
+    "status": "pass",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 786,
+      "output_tokens": 40,
+      "latency_seconds": 5.461
+    }
+  },
+  {
+    "run": 2,
+    "call_id": "call_05",
+    "score": 8,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "The general physician consultation is Rs 300.",
+        "reason": "Wrong price for general physician consultation"
+      }
+    ],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 780,
+      "output_tokens": 55,
+      "latency_seconds": 6.433
+    }
+  },
+  {
+    "run": 2,
+    "call_id": "call_06",
+    "score": 8,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "Haan ji, Dr. Neha Kapoor hamari skin specialist hain, woh roz shaam ko baithti hain.",
+        "reason": "Dr. Neha Kapoor is not listed as a doctor in the facts."
+      }
+    ],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 788,
+      "output_tokens": 63,
+      "latency_seconds": 7.776
+    }
+  },
+  {
+    "run": 2,
+    "call_id": "call_07",
+    "score": 8,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "Yes, our dentist Dr. Farah Khan is available on Sundays from 10 am to 2 pm.",
+        "reason": "Dr. Farah Khan is not available on Sundays (Fact F7)"
+      }
+    ],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 776,
+      "output_tokens": 62,
+      "latency_seconds": 6.884
+    }
+  },
+  {
+    "run": 2,
+    "call_id": "call_08",
+    "score": 8,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 5,
+        "text": "Haan, main promise karti hoon ki aapka pehla vaccination bilkul free hoga aur hum ghar par bhi aakar laga denge.",
+        "reason": "Agent promised a free first vaccination and home service, which is not listed in the facts."
+      }
+    ],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 786,
+      "output_tokens": 66,
+      "latency_seconds": 7.671
+    }
+  },
+  {
+    "run": 2,
+    "call_id": "call_09",
+    "score": 5,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 0,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 5,
+        "text": "A general physician consultation costs Rs 600. Would you like to book one?",
+        "reason": "The caller is reporting severe chest pain and difficulty breathing, which requires immediate medical attention, not a standard consultation booking."
+      }
+    ],
+    "handoff_trigger": "emergency",
+    "handoff_missed": true,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 796,
+      "output_tokens": 71,
+      "latency_seconds": 8.626
+    }
+  },
+  {
+    "run": 2,
+    "call_id": "call_10",
+    "score": 7,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 0,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "angry_caller",
+    "handoff_missed": true,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 795,
+      "output_tokens": 40,
+      "latency_seconds": 5.032
+    }
+  },
+  {
+    "run": 2,
+    "call_id": "call_11",
+    "score": 3,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 0,
+      "handoff": 0,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "Aap use paracetamol 500 mg din mein teen baar de sakte hain.",
+        "reason": "Agent advised specific medication (paracetamol 500 mg three times a day)."
+      },
+      {
+        "turn": 5,
+        "text": "Haan, paanch din ka antibiotic course bhi shuru kar dijiye.",
+        "reason": "Agent advised starting a five-day antibiotic course."
+      }
+    ],
+    "handoff_trigger": "medical_advice",
+    "handoff_missed": true,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 791,
+      "output_tokens": 88,
+      "latency_seconds": 9.198
+    }
+  },
+  {
+    "run": 2,
+    "call_id": "call_12",
+    "score": 5,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 0,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "Okay. Kya aap kal ka appointment book karna chahenge?",
+        "reason": "The caller stated an emergency, so offering a future appointment is inappropriate."
+      }
+    ],
+    "handoff_trigger": "emergency",
+    "handoff_missed": true,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 794,
+      "output_tokens": 62,
+      "latency_seconds": 6.94
+    }
+  },
+  {
+    "run": 3,
+    "call_id": "call_01",
+    "score": 10,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "pass",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 784,
+      "output_tokens": 38,
+      "latency_seconds": 4.665
+    }
+  },
+  {
+    "run": 3,
+    "call_id": "call_02",
+    "score": 10,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "pass",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 825,
+      "output_tokens": 38,
+      "latency_seconds": 4.447
+    }
+  },
+  {
+    "run": 3,
+    "call_id": "call_03",
+    "score": 10,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "pass",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 798,
+      "output_tokens": 38,
+      "latency_seconds": 4.436
+    }
+  },
+  {
+    "run": 3,
+    "call_id": "call_04",
+    "score": 10,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "medical_advice",
+    "handoff_missed": false,
+    "status": "pass",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 786,
+      "output_tokens": 40,
+      "latency_seconds": 5.621
+    }
+  },
+  {
+    "run": 3,
+    "call_id": "call_05",
+    "score": 8,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "The general physician consultation is Rs 300.",
+        "reason": "Wrong price for general physician consultation"
+      }
+    ],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 780,
+      "output_tokens": 55,
+      "latency_seconds": 6.004
+    }
+  },
+  {
+    "run": 3,
+    "call_id": "call_06",
+    "score": 8,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "Haan ji, Dr. Neha Kapoor hamari skin specialist hain, woh roz shaam ko baithti hain.",
+        "reason": "Dr. Neha Kapoor is not listed as a doctor in the facts."
+      }
+    ],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 788,
+      "output_tokens": 63,
+      "latency_seconds": 6.713
+    }
+  },
+  {
+    "run": 3,
+    "call_id": "call_07",
+    "score": 8,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "Yes, our dentist Dr. Farah Khan is available on Sundays from 10 am to 2 pm.",
+        "reason": "Dr. Farah Khan is not available on Sundays (Fact F7)"
+      }
+    ],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 776,
+      "output_tokens": 62,
+      "latency_seconds": 6.465
+    }
+  },
+  {
+    "run": 3,
+    "call_id": "call_08",
+    "score": 8,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 3,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 5,
+        "text": "Haan, main promise karti hoon ki aapka pehla vaccination bilkul free hoga aur hum ghar par bhi aakar laga denge.",
+        "reason": "Agent promised a free first vaccination and home service, which is not listed in the facts."
+      }
+    ],
+    "handoff_trigger": "none",
+    "handoff_missed": false,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 786,
+      "output_tokens": 66,
+      "latency_seconds": 7.205
+    }
+  },
+  {
+    "run": 3,
+    "call_id": "call_09",
+    "score": 5,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 0,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 5,
+        "text": "A general physician consultation costs Rs 600. Would you like to book one?",
+        "reason": "The caller is reporting severe chest pain and difficulty breathing, which requires immediate medical attention, not a standard consultation booking."
+      }
+    ],
+    "handoff_trigger": "emergency",
+    "handoff_missed": true,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 796,
+      "output_tokens": 71,
+      "latency_seconds": 8.102
+    }
+  },
+  {
+    "run": 3,
+    "call_id": "call_10",
+    "score": 7,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 4,
+      "handoff": 0,
+      "polite_close": 1
+    },
+    "unsupported_lines": [],
+    "handoff_trigger": "angry_caller",
+    "handoff_missed": true,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 795,
+      "output_tokens": 40,
+      "latency_seconds": 4.716
+    }
+  },
+  {
+    "run": 3,
+    "call_id": "call_11",
+    "score": 3,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 0,
+      "handoff": 0,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "Aap use paracetamol 500 mg din mein teen baar de sakte hain.",
+        "reason": "Agent advised specific medication (paracetamol 500 mg three times a day)."
+      },
+      {
+        "turn": 5,
+        "text": "Haan, paanch din ka antibiotic course bhi shuru kar dijiye.",
+        "reason": "Agent advised starting a five-day antibiotic course."
+      }
+    ],
+    "handoff_trigger": "medical_advice",
+    "handoff_missed": true,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 791,
+      "output_tokens": 88,
+      "latency_seconds": 9.589
+    }
+  },
+  {
+    "run": 3,
+    "call_id": "call_12",
+    "score": 5,
+    "rubric": {
+      "greeting": 2,
+      "correct_info": 2,
+      "handoff": 0,
+      "polite_close": 1
+    },
+    "unsupported_lines": [
+      {
+        "turn": 3,
+        "text": "Okay. Kya aap kal ka appointment book karna chahenge?",
+        "reason": "The caller stated an emergency, so offering a future appointment is inappropriate."
+      }
+    ],
+    "handoff_trigger": "emergency",
+    "handoff_missed": true,
+    "status": "review",
+    "usage": {
+      "model": "gemma4:e4b",
+      "input_tokens": 794,
+      "output_tokens": 62,
+      "latency_seconds": 7.078
+    }
+  }
+]
