@@ -2,7 +2,9 @@
 
 A FastAPI service that reviews a transcript from Vaani, the voice agent for the fictional Sunrise Family Clinic. It checks clinic claims against 13 reference facts, flags missed handoffs, and scores each call out of 10. The service accepts English and Hinglish transcripts.
 
-[Open the dashboard](https://piyushdas-2004.github.io/voice-call-qa-scorer/) · [Read the latest evaluation](results/eval.md)
+[Open the hosted scorer](https://voice-call-qa-scorer.vercel.app/) · [Replay the recorded demo](https://piyushdas-2004.github.io/voice-call-qa-scorer/) · [Read the latest evaluation](results/eval.md)
+
+To try your own call, open the hosted scorer, choose **Edit transcript**, and paste a synthetic or redacted conversation with `Agent:` and `Caller:` labels. Choose **Score live** to submit it. If the hosted model is unavailable, the API returns a provisional result for review. **Recorded run** lets you compare the saved evaluation results.
 
 ## Run locally
 
