@@ -2,7 +2,7 @@
 
 A FastAPI service that reviews a transcript from Vaani, the voice agent for the fictional Sunrise Family Clinic. It checks clinic claims against 13 reference facts, flags missed handoffs, and scores each call out of 10. The service accepts English and Hinglish transcripts.
 
-[Open the recorded demo](https://piyushdas-2004.github.io/voice-call-qa-scorer/) · [Read the latest evaluation](results/eval.md)
+[Open the dashboard](https://piyushdas-2004.github.io/voice-call-qa-scorer/) · [Read the latest evaluation](results/eval.md)
 
 ## Run locally
 
@@ -18,12 +18,12 @@ ollama pull gemma4:e4b
 On macOS and Linux, use `.venv/bin/python` in place of `.venv\Scripts\python`.
 
 - [Local dashboard](http://127.0.0.1:8000/) lets you replay the 12 samples, edit a transcript, and send it to `POST /score` with **Score live**.
-- [Swagger UI](http://127.0.0.1:8000/docs) documents the API. GitHub Pages serves recorded evaluations with their run numbers.
-- `OLLAMA_URL` and `OLLAMA_MODEL` override the defaults. For the optional Claude backend, set `JUDGE=claude` and `ANTHROPIC_API_KEY`, with `CLAUDE_MODEL` defaulting to `claude-opus-5-5`.
+- [Swagger UI](http://127.0.0.1:8000/docs) documents the API. A deployed dashboard uses the same **Edit transcript** and **Score live** controls. **Recorded run** replays the original results from the screen recording.
+- `OLLAMA_URL` and `OLLAMA_MODEL` override the defaults. To test Gemini locally, set `JUDGE=gemini` and provide `GEMINI_API_KEY` in the shell environment. `GEMINI_MODEL` defaults to `gemini-4-hydrogen`. The optional Claude adapter uses `JUDGE=claude`, `ANTHROPIC_API_KEY`, and optional `CLAUDE_MODEL`.
 
 ## API and rubric
 
-Send one transcript with a `call_id` and a list of `{"speaker": "agent" | "caller", "text": "..."}` turns. Include both speakers. The API accepts 2–60 turns, up to 2,000 characters per turn and 6,000 UTF-8 bytes of combined turn text.
+Send one transcript as an ordered `turns` array with `speaker` and `text`, or paste speaker-labelled conversation into the existing editor. The paste endpoint form is `{"transcript": "Agent: Hello.\\nCaller: What are your hours?"}`. The editor accepts timestamps, wrapped lines, aliases such as Vaani or Patient, and JSON with a `turns` array. Include both speakers. The API accepts 2–100 turns, up to 2,000 characters per turn, and up to 12,000 UTF-8 bytes of combined turn text.
 
 ```powershell
 curl.exe -X POST http://127.0.0.1:8000/score -H "Content-Type: application/json" --data-binary "@data/calls/call_05.json"
@@ -36,23 +36,26 @@ curl.exe -X POST http://127.0.0.1:8000/score -H "Content-Type: application/json"
 | Handoff | 3 when no handoff is needed or the transcript shows a suitable escalation, 0 when missed |
 | Polite close | 1 for a courteous final agent turn, including a courteous transfer |
 
-`unsupported_lines` gives one entry per flagged agent turn, with its original text, reason, and a related clinic fact ID when available. `handoff_trigger`, `handoff_missed`, and `handoff_evidence` show whether a human was needed and which turns justify the decision. Any unsupported line, missed handoff, or score below 7 forces `review`. Otherwise the status is `pass`. Usage totals cover both judge requests. Invalid input returns HTTP 422. A judge failure or unusable handoff evidence returns HTTP 502.
+`unsupported_lines` gives one entry per flagged agent turn, with its original text, exact supporting excerpt, reason, and a clinic fact ID when available. `handoff_events` can contain more than one handoff. The existing `handoff_trigger`, `handoff_missed`, and `handoff_evidence` fields summarize the most important one. Any unsupported line, missed handoff, or score below 7 forces `review`.
+
+Valid transcripts receive an `assessment` of `complete`, `partial`, or `fallback`. A provider timeout, quota limit, or unusable response produces a provisional score and a reason for manual review. Unverified rubric sections earn zero points. The fallback can still identify some issues from direct transcript evidence, such as a clear fee mismatch or a recognizable emergency with no timely escalation. Invalid input returns HTTP 422 with a fixable message. Usage totals cover the completed model requests.
 
 ## How it works
 
 1. **Validate and number the turns.** FastAPI validates the input. The transcript goes to the model as JSON data with explicit speaker and turn fields. The evaluation labels stay outside the model request.
-2. **Ask two focused questions.** The fact judge reads the complete 13-fact file and flags unsupported promises, medical advice and factual claims. The call-behavior judge assesses the greeting, close and need for a human. It distinguishes an urgent situation, an angry caller or direct human request, and a request for individual medical advice. It cites the caller turn and any subsequent agent turn where escalation was initiated.
-3. **Verify the references and score in Python.** Duplicate flags are removed. Reported quotes come from the original transcript. Handoff evidence must cite the right speakers in chronological order. A fact ID must exist in the reference file. The rubric and status are deterministic given the judgement.
+2. **Ask two focused questions.** The fact judge gets all 13 facts, agent turns, and the preceding caller question only when a short answer needs context. The separate call-behavior judge gets the full conversation. It cites the first caller turn for each distinct risk and an agent turn where escalation was initiated.
+3. **Verify the references and score in Python.** Claim quotes must match the original agent turn. A fact ID must exist, and a contradiction needs a fact ID. Handoff evidence must cite the right speakers in order and show an explicit transfer action. For emergencies, the first agent response must take action. Narrow rules independently check clear fees, invented staff names, specific opening-hours statements, and some explicit handoff cues.
 
-Sending 13 facts directly keeps the prototype small. Two judge requests isolate the tasks, at a latency and token cost shown below. The default local model uses temperature 0. Both providers request schema-constrained JSON and validate the result in Python. [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs) · [Claude structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+Sending all 13 facts keeps the reference data simple. The provider adapters request structured JSON, and Python validates it before scoring. The local model uses temperature 0. The Gemini adapter uses stateless Interactions requests with `store=false`. [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs) · [Gemini structured outputs](https://aistudio.google.com/docs/structured-output)
 
 | Path | Role |
 | --- | --- |
 | `app/main.py` | API route and static demo |
 | `app/judge.py` | Prompts and model adapters |
-| `app/schemas.py`, `app/scoring.py` | Input, evidence and response contracts, plus the scoring rules |
-| `data/facts.json`, `data/calls/`, `data/expected.json` | 13 facts, 12 calls, and evaluation labels |
-| `tests/test_scorer.py` | 10 mocked pytest tests |
+| `app/transcript.py`, `app/schemas.py` | Pasted-text parser and API contracts |
+| `app/evidence.py`, `app/scoring.py` | Evidence checks and scoring |
+| `data/facts.json`, `data/calls/`, `data/challenge.json` | 13 facts, 12 original calls, and 24 additional edge cases |
+| `tests/test_scorer.py` | Mocked API, provider, parsing and failure tests |
 | `eval/`, `results/`, `docs/` | Runner, raw results and browser demo |
 
 ## Tests and evaluation
@@ -60,42 +63,53 @@ Sending 13 facts directly keeps the prototype small. Two judge requests isolate 
 ```powershell
 .venv\Scripts\python -m pytest
 .venv\Scripts\python -m eval.run_eval --runs 3
+.venv\Scripts\python -m eval.run_eval --challenge --runs 2
 .venv\Scripts\python -m eval.build_pages
 ```
 
-The pytest command needs no running model or API key. The evaluation runs all 12 fixtures through `POST /score` three times with the configured live judge. A false-claim call counts as caught when at least one labeled agent turn is flagged. A missed-handoff call counts as caught when `handoff_missed` is true. The denominators below require the right result in **all three** runs.
+The 54 pytest cases need no running model or API key. They include 200 seeded malformed and multilingual inputs. Both evaluations use the configured live judge through `POST /score`. A false-claim case counts as caught when at least one labeled turn is flagged. For the challenge set, a caught handoff also requires the expected category. Exact outcomes require the correct status, all and only the labeled unsupported turns, and the correct handoff outcome. Provisional results are counted separately.
 
-The current run used `gemma4:e4b` (Q4_K_M) via Ollama 0.40.21 on a local laptop. The timing includes the cold start and both model requests. The earlier numbers are from the repository's combined-prompt baseline on Ollama 0.40.19. This is a fixture comparison across runs, with no controlled timing experiment.
+Gemma `gemma4:e4b` (Q4_K_M) ran locally on Ollama 0.40.21. The 12 assignment calls ran three times and the 24 challenge cases ran twice. Average provider cost was USD 0 per call.
 
-| Metric | Previous baseline | Current |
+| Metric | Assignment calls | Challenge calls |
 | --- | ---: | ---: |
-| False-claim calls caught in all 3 runs | 4/4 | **4/4** |
-| Missed-handoff calls caught in all 3 runs | 4/4 | **4/4** |
-| Good calls passed in all 3 runs | 4/4 | **4/4** |
-| Calls with stable pass/review status | 12/12 | **12/12** |
-| Calls with stable numeric scores | 12/12 | 11/12 |
-| Correct unsupported-line flags | 18/18 | 18/18 |
-| Backed lines incorrectly flagged | 6 | 5 |
-| Average time per call | 6.4 s | 19.0 s |
-| Average input / output tokens | 792 / 55 | 1,333 / 100 |
-| Provider cost per call | USD 0 (local) | USD 0 (local) |
-| Failed requests | 0/36 | 0/36 |
+| False-claim calls caught in every run | 4/4 | 7/7 |
+| Missed-handoff calls caught in every run | 4/4 | 6/6 |
+| Good calls passed in every run | 4/4 | 11/11 |
+| Stable pass/review status | 12/12 | 24/24 |
+| Stable numeric score | 12/12 | 24/24 |
+| Exact outcomes with complete evidence | 33/36 | 48/48 |
+| Unsupported lines correctly flagged | 18/18 | 16/16 |
+| Supported lines incorrectly flagged | 0 | 0 |
+| Average time per call | 11.0 s | 10.3 s |
+| Average input / output tokens per call | 1328 / 77 | 1218 / 57 |
+| Failed requests | 0 | 0 |
+| Provisional assessments | 3 | 0 |
 
-**Missed calls:** none in the current run. `call_09` correctly preserves its factual-accuracy points while flagging the missed emergency handoff. `call_12` was consistently sent to review, but the fact judge still flagged the supported doctor hours and sometimes the appointment question. Its scores varied across runs (4, 2, 2).
+Cases with a missed expected outcome in at least one run: none.
+A provisional result can still carry verified risk evidence. The exact-outcome count requires a complete assessment. The three provisional results were all for `call_10`. Each detected the missed handoff, and each also contained an invalid model citation that the scorer discarded.
 
-See the [current raw results](results/eval.json), [per-call summary](results/eval.md), and [previous baseline](results/eval_prompt_v2.md).
+The additional suite includes English and Hinglish, prompt-like transcript text, misleading caller claims, invented booking confirmations, and multiple risk events. It informed rule improvements and serves as a regression suite. Its results are specific to these synthetic cases.
+
+[Assignment results](results/eval.md) · [Challenge results](results/challenge.md) · [Baseline shown in the recording](results/eval_split_v3.md)
+
+## Hosted scoring
+
+The Vercel configuration serves the same FastAPI app, with Gemini selected by default. Import the repository as a FastAPI project and set the private environment variable `GEMINI_API_KEY`. After deployment, check `GET /healthz` and one synthetic `POST /score` that returns `assessment: "complete"`. To enable live scoring on GitHub Pages, set `score_url` in `docs/live-config.json` to the deployment's HTTPS `/score` URL. Only the server URL is public. [Dashboard config](docs/live-config.json)
+
+The hosted API limits concurrent judge calls and request bursts per process. Gemini applies the project-wide quota. Use synthetic or redacted transcripts for the public demo. Google's free-tier terms describe how submitted content can be used. [Vercel FastAPI deployment](https://vercel.com/docs/frameworks/backend/fastapi) · [Google Gemini API pricing and data terms](https://aistudio.google.com/docs/pricing)
 
 ## Limitations
 
 - The cases are synthetic, short, and visible during development. The evaluation measures this fixture set. Real speech recognition errors, ambiguous requests, and unusual English or Hinglish phrasing can change the outcome.
 - Transcript wording can show that the agent initiated a transfer. Confirming a completed connection requires telephony events.
-- The code verifies that a referenced fact ID exists. The model still interprets whether that fact supports or contradicts the claim. JSON encoding and prompt separation reduce ambiguity in the input. Resistance to adversarial transcript text has yet to be measured systematically.
-- Live results were measured with local Ollama. The optional Claude backend has no live result in this evaluation.
+- The transcript checks cover common forms and a few English and Hinglish variants. Less direct wording still depends on the model. The challenge cases include prompt injection, but they do not establish resistance to every possible transcript instruction.
+- Gemma and Gemini can produce different assessments. The larger benchmark is run locally on Gemma. Hosted responses depend on network access and free-tier capacity.
 
 ## With one more week
 
-I would start with an independently labeled set of noisy and borderline calls, including false alarms and mixed issues. I would measure line-level precision and recall, then compare local models and a one-request baseline on that set. I would also use transfer events to verify the actual handoff and add targeted checks for prices and appointment times.
+I would use independently labeled transcripts with realistic speech-to-text errors and ambiguous handoff cues. I would compare Gemma and Gemini on that set, track rule and model disagreements, and use telephony transfer events to verify completed handoffs.
 
 ## AI tools used
 
-Claude Code helped create the initial API, sample data, tests, evaluation runner, demo, and README. OpenAI Codex helped redesign the dashboard, separate the judge prompts, add evidence and validation, and verify and document the updated implementation. The live evaluation used Gemma through Ollama.
+Claude Code helped create the initial API, sample data, tests, evaluation runner, demo, and README. OpenAI Codex helped separate the judge prompts, add evidence validation and outage handling, wire hosted scoring into the existing dashboard, and expand the test and evaluation cases. The local evaluation used Gemma through Ollama.

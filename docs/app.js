@@ -28,6 +28,7 @@ let dirty = false;
 let custom = false;
 let savedResult;
 let savedSource;
+let scoreUrl = null;
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -146,18 +147,23 @@ function renderResult(result, source) {
   ui.status.className = `status ${result.status}`;
   ui.status.textContent = result.status === "pass" ? "Pass" : "Review";
   ui.points.textContent = result.score;
-  ui["summary-title"].textContent = result.status === "pass" ? "Meets the QA rubric" : "Needs human review";
+  const provisional = result.assessment && result.assessment !== "complete";
+  ui["summary-title"].textContent = provisional ? "Provisional score · Needs review"
+    : result.status === "pass" ? "Meets the QA rubric" : "Needs human review";
   const claims = result.unsupported_lines.length;
   const issueCount = claims + Number(result.handoff_missed);
   const flags = [];
   if (claims) flags.push(`${claims} unsupported ${claims === 1 ? "line" : "lines"}`);
   if (result.handoff_missed) flags.push("missed handoff");
-  ui["summary-detail"].textContent = flags.length ? flags.join(" · ") : "No unsupported claims or missed handoffs.";
+  ui["summary-detail"].textContent = provisional ? result.review_reasons.join(" ")
+    : flags.length ? flags.join(" · ") : "No unsupported claims or missed handoffs.";
   renderRubric(result);
   ui["finding-count"].textContent = `${issueCount} ${issueCount === 1 ? "issue" : "issues"}`;
   const cards = result.unsupported_lines.map(claimCard);
   if (result.handoff_trigger !== "none") cards.push(handoffCard(result));
-  if (!cards.length) cards.push(node("p", "No line-level issues found.", "evidence"));
+  if (!cards.length) cards.push(node("p",
+    provisional ? "The model could not finish checking this transcript." : "No line-level issues found.",
+    "evidence"));
   ui.evidence.replaceChildren(...cards);
   const { model, input_tokens, output_tokens, latency_seconds, cost_usd } = result.usage;
   const cost = typeof cost_usd === "number" ? ` · $${cost_usd.toFixed(2)} provider cost` : "";
@@ -195,19 +201,6 @@ function selectSample(id) {
   showRecorded();
 }
 
-function parseEditor() {
-  const lines = ui.editor.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  const parsed = lines.map((line, index) => {
-    const match = /^(agent|caller)\s*:\s*(.+)$/i.exec(line);
-    if (!match) throw new Error(`Turn ${index + 1} must start with Agent: or Caller: and include text.`);
-    return { speaker: match[1].toLowerCase(), text: match[2].trim() };
-  });
-  if (parsed.length > 60 || new Set(parsed.map(turn => turn.speaker)).size < 2) {
-    throw new Error("Include both speakers and keep the transcript within 60 turns.");
-  }
-  return parsed;
-}
-
 function toggleBusy(value) {
   busy = value;
   ui.sample.disabled = value;
@@ -219,35 +212,40 @@ function toggleBusy(value) {
 }
 
 async function score() {
-  let payload;
-  try {
-    payload = { call_id: dirty || custom ? "custom_call" : call.call_id, turns: dirty ? parseEditor() : turns };
-  } catch (error) {
-    showMessage(error.message, "Transcript input");
-    return;
-  }
+  const callId = dirty || custom ? "custom_call" : call.call_id;
+  const payload = dirty ? { call_id: callId, transcript: ui.editor.value } : { call_id: callId, turns };
   toggleBusy(true);
   showMessage("The judge is checking factual claims and handoff behavior. A cold model can take longer.", "Live model");
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), local ? 245000 : 65000);
   try {
-    const response = await fetch("./score", {
+    const response = await fetch(scoreUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: controller.signal
     });
-    const result = await response.json();
+    const result = await response.json().catch(() => ({}));
     if (!response.ok) {
       const detail = Array.isArray(result.detail) ? result.detail[0].msg : result.detail;
       throw new Error(detail || `The scorer returned HTTP ${response.status}.`);
     }
-    turns = payload.turns;
+    const scoredTurns = result.transcript_turns || payload.turns;
+    if (typeof result.score !== "number" || !Array.isArray(scoredTurns)) {
+      throw new Error("The live server did not return a complete result. Try again.");
+    }
+    turns = scoredTurns;
     custom = payload.call_id === "custom_call";
     dirty = false;
     fillEditor();
     setEditing(false);
     renderResult(result, custom ? "Live model · Edited transcript" : "Live model");
   } catch (error) {
-    showMessage(error.message, "Live scoring failed");
+    const message = controller.signal.aborted ? "The request timed out. Please try scoring again."
+      : error instanceof TypeError ? "The live server could not be reached. Please try again." : error.message;
+    showMessage(message, "Live scoring failed");
   } finally {
+    clearTimeout(deadline);
     toggleBusy(false);
   }
 }
@@ -294,6 +292,19 @@ async function start() {
     const response = await fetch("./data.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     data = await response.json();
+    try {
+      const config = await fetch("./live-config.json", { cache: "no-store" });
+      if (config.ok) {
+        const { score_url } = await config.json();
+        if (score_url) {
+          const target = new URL(score_url, location.href);
+          if (target.origin === location.origin || target.protocol === "https:") scoreUrl = target.href;
+        }
+      }
+    } catch {
+      // The recorded samples stay available if live scoring is not configured.
+    }
+    if (local && !scoreUrl) scoreUrl = "./score";
     ui.sample.replaceChildren(...data.calls.map((sample, index) =>
       option(sample.call_id, `${sample.call_id.slice(-2)} · ${titles[index] || sample.call_id}`)));
     ui["fact-list"].replaceChildren(...data.facts.facts.map(fact => {
@@ -302,10 +313,10 @@ async function start() {
       entry.append(node("span", fact.id, "fact-id"), node("p", fact.text));
       return entry;
     }));
-    ui["mode-label"].textContent = local ? "Local scoring available" : "Recorded demo";
-    ui["score-help"].textContent = local ? "Score the transcript with the configured model." : "Start the FastAPI app to score edited or new calls.";
-    ui.score.disabled = !local;
-    ui.edit.disabled = !local;
+    ui["mode-label"].textContent = scoreUrl ? (local ? "Local scoring available" : "Live scoring available") : "Recorded demo";
+    ui["score-help"].textContent = scoreUrl ? "Paste a synthetic or redacted transcript, then score it." : "Start the FastAPI app to score edited or new calls.";
+    ui.score.disabled = !scoreUrl;
+    ui.edit.disabled = !scoreUrl;
     ui.sample.disabled = false;
     renderEvaluation();
     selectSample(data.calls.find(sample => sample.call_id === "call_05")?.call_id || data.calls[0].call_id);

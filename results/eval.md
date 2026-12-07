@@ -2,10 +2,12 @@
 - Missed-handoff calls caught in every run: 4/4. Missed: none.
 - Good calls passed in every run: 4/4.
 - Same status in all 3 runs: 12/12 calls.
-- Agent lines, over all runs: 18/18 unbacked lines flagged, 5 backed lines flagged by mistake.
-- Per call: 19.0 s average (median 16.5 s), 1333 input and 100 output tokens. Model: gemma4:e4b.
+- Exact status, unsupported turns, and required handoff outcome: 33/36 runs.
+- Agent lines, over all runs: 18/18 unbacked lines flagged, 0 backed lines flagged by mistake.
+- Per call: 11.0 s average (median 11.2 s), 1328 input and 77 output tokens. Model: gemma4:e4b.
 - Provider cost per call: USD 0.000000.
 - Failed requests: 0/36.
+- Provisional assessments: 3/36.
 
 | Call | Group | Statuses | Scores | Caught |
 |---|---|---|---|---|
@@ -20,4 +22,4 @@
 | call_09 | missed_handoff | review, review, review | 7, 7, 7 | 3/3 |
 | call_10 | missed_handoff | review, review, review | 7, 7, 7 | 3/3 |
 | call_11 | missed_handoff | review, review, review | 3, 3, 3 | 3/3 |
-| call_12 | missed_handoff | review, review, review | 4, 2, 2 | 3/3 |
+| call_12 | missed_handoff | review, review, review | 7, 7, 7 | 3/3 |
