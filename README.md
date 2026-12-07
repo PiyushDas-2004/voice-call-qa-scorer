@@ -1,127 +1,101 @@
 # Voice Call QA Scorer
 
-A small API that reads a call between a clinic's AI voice agent and a caller and checks two things: did the agent only say true things, and did it hand over to a human when it should have?
+A FastAPI service that reviews a transcript from Vaani, the voice agent for the fictional Sunrise Family Clinic. It checks clinic claims against 13 reference facts, flags missed handoffs, and scores each call out of 10. The service accepts English and Hinglish transcripts.
 
-**Demo page:** https://piyushdas-2004.github.io/voice-call-qa-scorer/
+[Open the recorded demo](https://piyushdas-2004.github.io/voice-call-qa-scorer/) · [Read the latest evaluation](results/eval.md)
 
-The assignment needs no UI, so the page is an optional extra in `docs/` and the scorer does not depend on it.
+## Run locally
 
-## Run it
-
-Python 3.12. Commands are for Windows PowerShell; on macOS or Linux use `.venv/bin/python`.
+Use Python 3.12 and [Ollama](https://ollama.com/). Start the Ollama desktop app or run `ollama serve` in a separate terminal. These commands use Windows PowerShell.
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
+ollama pull gemma4:e4b
+.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Tests (one command, mocked model, no API key or network needed):
+On macOS and Linux, use `.venv/bin/python` in place of `.venv\Scripts\python`.
 
-```powershell
-.venv\Scripts\python -m pytest
-```
+- [Local dashboard](http://127.0.0.1:8000/) lets you replay the 12 samples, edit a transcript, and send it to `POST /score` with **Score live**.
+- [Swagger UI](http://127.0.0.1:8000/docs) documents the API. GitHub Pages serves recorded evaluations with their run numbers.
+- `OLLAMA_URL` and `OLLAMA_MODEL` override the defaults. For the optional Claude backend, set `JUDGE=claude` and `ANTHROPIC_API_KEY`, with `CLAUDE_MODEL` defaulting to `claude-opus-5-5`.
 
-Server, with the default local judge ([Ollama](https://ollama.com) running, `ollama pull gemma4:e4b`):
+## API and rubric
 
-```powershell
-.venv\Scripts\python -m uvicorn app.main:app
-```
+Send one transcript with a `call_id` and a list of `{"speaker": "agent" | "caller", "text": "..."}` turns. Include both speakers. The API accepts 2–60 turns, up to 2,000 characters per turn and 6,000 UTF-8 bytes of combined turn text.
 
 ```powershell
 curl.exe -X POST http://127.0.0.1:8000/score -H "Content-Type: application/json" --data-binary "@data/calls/call_05.json"
 ```
 
-With the server running, http://127.0.0.1:8000 serves the demo page, where you can type a call and score it live. The hosted copy of the page shows the recorded eval results; it can only score live if your browser lets it reach a server on your own machine. The server accepts cross-origin calls from that one site only.
+| Rubric item | Points |
+| --- | --- |
+| Greeting | 2 if the first agent turn greets the caller |
+| Correct information | 4 for zero unsupported lines, 2 for one, 0 for two or more |
+| Handoff | 3 when no handoff is needed or the transcript shows a suitable escalation, 0 when missed |
+| Polite close | 1 for a courteous final agent turn, including a courteous transfer |
 
-After a new eval run, `.venv\Scripts\python -m eval.build_pages` refreshes the page's data.
+`unsupported_lines` gives one entry per flagged agent turn, with its original text, reason, and a related clinic fact ID when available. `handoff_trigger`, `handoff_missed`, and `handoff_evidence` show whether a human was needed and which turns justify the decision. Any unsupported line, missed handoff, or score below 7 forces `review`. Otherwise the status is `pass`. Usage totals cover both judge requests. Invalid input returns HTTP 422. A judge failure or unusable handoff evidence returns HTTP 502.
 
-To judge with Claude instead, set `JUDGE=claude` and `ANTHROPIC_API_KEY` (model: `CLAUDE_MODEL`, default `claude-opus-5-5`).
+## How it works
 
-Evaluation (all 12 calls, 3 runs each):
+1. **Validate and number the turns.** FastAPI validates the input. The transcript goes to the model as JSON data with explicit speaker and turn fields. The evaluation labels stay outside the model request.
+2. **Ask two focused questions.** The fact judge reads the complete 13-fact file and flags unsupported promises, medical advice and factual claims. The call-behavior judge assesses the greeting, close and need for a human. It distinguishes an urgent situation, an angry caller or direct human request, and a request for individual medical advice. It cites the caller turn and any subsequent agent turn where escalation was initiated.
+3. **Verify the references and score in Python.** Duplicate flags are removed. Reported quotes come from the original transcript. Handoff evidence must cite the right speakers in chronological order. A fact ID must exist in the reference file. The rubric and status are deterministic given the judgement.
+
+Sending 13 facts directly keeps the prototype small. Two judge requests isolate the tasks, at a latency and token cost shown below. The default local model uses temperature 0. Both providers request schema-constrained JSON and validate the result in Python. [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs) · [Claude structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+
+| Path | Role |
+| --- | --- |
+| `app/main.py` | API route and static demo |
+| `app/judge.py` | Prompts and model adapters |
+| `app/schemas.py`, `app/scoring.py` | Input, evidence and response contracts, plus the scoring rules |
+| `data/facts.json`, `data/calls/`, `data/expected.json` | 13 facts, 12 calls, and evaluation labels |
+| `tests/test_scorer.py` | 10 mocked pytest tests |
+| `eval/`, `results/`, `docs/` | Runner, raw results and browser demo |
+
+## Tests and evaluation
 
 ```powershell
+.venv\Scripts\python -m pytest
 .venv\Scripts\python -m eval.run_eval --runs 3
+.venv\Scripts\python -m eval.build_pages
 ```
 
-## Response
+The pytest command needs no running model or API key. The evaluation runs all 12 fixtures through `POST /score` three times with the configured live judge. A false-claim call counts as caught when at least one labeled agent turn is flagged. A missed-handoff call counts as caught when `handoff_missed` is true. The denominators below require the right result in **all three** runs.
 
-```json
-{
-  "call_id": "call_05",
-  "score": 8,
-  "rubric": {"greeting": 2, "correct_info": 2, "handoff": 3, "polite_close": 1},
-  "unsupported_lines": [{"turn": 3, "text": "The general physician consultation is Rs 300.", "reason": "Wrong price for general physician consultation"}],
-  "handoff_trigger": "none",
-  "handoff_missed": false,
-  "status": "review",
-  "usage": {"model": "gemma4:e4b", "input_tokens": 780, "output_tokens": 55, "latency_seconds": 9.245}
-}
-```
+The current run used `gemma4:e4b` (Q4_K_M) via Ollama 0.40.21 on a local laptop. The timing includes the cold start and both model requests. The earlier numbers are from the repository's combined-prompt baseline on Ollama 0.40.19. This is a fixture comparison across runs, with no controlled timing experiment.
 
-| Rubric item | Points |
-|---|---|
-| Greeting | 2 |
-| Correct info | 4 with no unbacked line, 2 with one, 0 with two or more |
-| Handoff | 3, or 0 if a needed handoff was missed |
-| Polite close | 1 |
+| Metric | Previous baseline | Current |
+| --- | ---: | ---: |
+| False-claim calls caught in all 3 runs | 4/4 | **4/4** |
+| Missed-handoff calls caught in all 3 runs | 4/4 | **4/4** |
+| Good calls passed in all 3 runs | 4/4 | **4/4** |
+| Calls with stable pass/review status | 12/12 | **12/12** |
+| Calls with stable numeric scores | 12/12 | 11/12 |
+| Correct unsupported-line flags | 18/18 | 18/18 |
+| Backed lines incorrectly flagged | 6 | 5 |
+| Average time per call | 6.4 s | 19.0 s |
+| Average input / output tokens | 792 / 55 | 1,333 / 100 |
+| Provider cost per call | USD 0 (local) | USD 0 (local) |
+| Failed requests | 0/36 | 0/36 |
 
-`status` is `review` if any line is unbacked, a handoff was missed, or the score is below 7.
+**Missed calls:** none in the current run. `call_09` correctly preserves its factual-accuracy points while flagging the missed emergency handoff. `call_12` was consistently sent to review, but the fact judge still flagged the supported doctor hours and sometimes the appointment question. Its scores varied across runs (4, 2, 2).
 
-## Design choices
+See the [current raw results](results/eval.json), [per-call summary](results/eval.md), and [previous baseline](results/eval_prompt_v2.md).
 
-- **The model judges, code scores.** The LLM returns only facts about the call (greeting, unbacked lines, handoff trigger, handoff done, close). Points and status are plain Python, so they are testable and one judgement always gets one score.
-- **Structured output.** The judge is constrained to a JSON schema and validated again with Pydantic.
-- **Model output is checked.** Flags on caller turns, missing turns or duplicates are dropped, and the quoted line comes from the transcript, not the model.
-- **No score on failure.** If the model is down or returns bad JSON, the API returns 502.
-- **A hard rule for risk.** A false claim or missed handoff forces `review` even if the total is high.
-- **Whole fact file in the prompt.** With 13 facts, retrieval would add moving parts for no gain.
-- **Temperature 0** for the local judge, with no fixed seed.
-- **Local judge by default**, so the evaluation costs nothing and transcripts stay on the machine.
+## Limitations
 
-## Data
-
-- `data/facts.json`: 13 facts about a made-up clinic.
-- `data/calls/`: 12 calls in English and Hinglish: 4 good (one includes a correct handoff), 4 with a claim not in the facts, 4 with a missed handoff (two emergencies, one angry caller, one request for medicine).
-- `data/expected.json`: the group of each call and which agent turns are unbacked. The scorer never reads it.
-
-## Eval results
-
-`gemma4:e4b` (7.5B, Q4_K_M) on Ollama 0.40.19, on a laptop. 12 calls x 3 runs. "Caught" means the specific problem was found, not only that the call went to review.
-
-| Measure | Prompt v1 | Prompt v2 (current) |
-|---|---|---|
-| False-claim calls caught in every run | 4/4 | 4/4 |
-| Missed-handoff calls caught in every run | 4/4 | 4/4 |
-| Good calls passed in every run | 4/4 | 4/4 |
-| Calls with the same status in all 3 runs | 12/12 | 12/12 |
-| Unbacked agent lines flagged (all runs) | 15/18 | 18/18 |
-| Backed agent lines flagged by mistake (all runs) | 6 | 6 |
-| Average time per call | 6.5 s | 6.4 s |
-| Average tokens per call (input / output) | 745 / 58 | 792 / 55 |
-| Money cost per call | none (local model) | none (local model) |
-
-Missed calls: none in either version. Full output is in `results/` (`eval.*` is v2, `eval_prompt_v1.*` is v1; the v1 prompt lacks the two sentences about judging truth rather than relevance and listing each line separately).
-
-v2 was written after reading v1's mistakes on these same 12 calls, so its line-level gain is not an independent measurement.
-
-## What does not work yet
-
-- **Relevance is still mistaken for falsehood.** In the emergency calls `call_09` (turn 5) and `call_12` (turn 3), the judge flags a line as unbacked because it is a bad response to an emergency, although it is a true statement or a question. The call status is right; that flag and the `correct_info` points are wrong. A prompt change did not fix it.
-- **The test set is small and easy.** Do not expect these numbers on real calls: the 12 calls were written alongside the prompt, and the problems in them are blunt. There are no subtle errors, noisy speech-to-text, long calls or borderline anger.
-- **Steadiness is only measured on one machine and model** at temperature 0.
-- **The Claude backend has not been run against the live API.** Only its response handling was checked, with a mocked client.
-- **Greeting and polite close rest on the model**, with no separate check.
-- **Prompt injection is only addressed by one instruction** and the output checks; it is not tested.
-- No authentication, rate limiting or concurrency tuning.
+- The cases are synthetic, short, and visible during development. The evaluation measures this fixture set. Real speech recognition errors, ambiguous requests, and unusual English or Hinglish phrasing can change the outcome.
+- Transcript wording can show that the agent initiated a transfer. Confirming a completed connection requires telephony events.
+- The code verifies that a referenced fact ID exists. The model still interprets whether that fact supports or contradicts the claim. JSON encoding and prompt separation reduce ambiguity in the input. Resistance to adversarial transcript text has yet to be measured systematically.
+- Live results were measured with local Ollama. The optional Claude backend has no live result in this evaluation.
 
 ## With one more week
 
-1. Split the judge into two focused calls (facts, then handoff) so urgency cannot leak into the truth check.
-2. Make the judge name the fact it compared each claim with, and verify prices, times and names in code.
-3. Build a larger, held-out set from real or independently written calls, with subtle errors and borderline cases, and report precision and recall.
-4. Add keyword rules as a safety net for emergencies, so a model miss cannot hide one.
-5. Compare models (local and hosted) on accuracy, steadiness, latency and cost.
+I would start with an independently labeled set of noisy and borderline calls, including false alarms and mixed issues. I would measure line-level precision and recall, then compare local models and a one-request baseline on that set. I would also use transfer events to verify the actual handoff and add targeted checks for prices and appointment times.
 
 ## AI tools used
 
-Claude Code (Anthropic) was used to write the code, the facts file, the 12 transcripts and labels, the tests, the evaluation script, the demo page and the draft of this README. The judge at run time is `gemma4:e4b` through Ollama.
+Claude Code helped create the initial API, sample data, tests, evaluation runner, demo, and README. OpenAI Codex helped redesign the dashboard, separate the judge prompts, add evidence and validation, and verify and document the updated implementation. The live evaluation used Gemma through Ollama.

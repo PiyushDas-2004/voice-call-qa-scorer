@@ -1,274 +1,107 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Voice Call QA Scorer</title>
-<meta name="description" content="Checks whether an AI voice agent said only true things and handed over to a human when it should have.">
-<style>
-:root{--bg:#f6f7fb;--card:#fff;--ink:#141824;--muted:#5d6579;--line:#e3e6ef;--accent:#4f46e5;--accent-soft:#eef0ff;
---good:#0f7a4d;--good-soft:#e4f6ee;--bad:#b42318;--bad-soft:#fdecea;--warn:#92580a;--warn-soft:#fdf3e1}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1119;--card:#171b26;--ink:#eceef5;--muted:#9aa2b8;--line:#272d3d;--accent:#8b85ff;--accent-soft:#222446;
---good:#4cd49a;--good-soft:#11301f;--bad:#ff8a80;--bad-soft:#3a1917;--warn:#f2bd62;--warn-soft:#33260f}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-a{color:var(--accent)}
-header{padding:48px 0 24px}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
-h2{font-size:21px;margin:44px 0 12px;letter-spacing:-.01em}
-h3{font-size:14px;margin:0 0 10px}
-.lead{font-size:17px;color:var(--muted);max-width:680px;margin:0 0 18px}
-.btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn:disabled{opacity:.6;cursor:wait}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.note{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:12px 16px;font-size:14px;margin:18px 0 0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.stat b{display:block;font-size:28px;letter-spacing:-.02em}
-.stat span{color:var(--muted);font-size:13px}
-.explorer{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:14px;align-items:start}
-@media (max-width:960px){.explorer{grid-template-columns:minmax(0,1fr)}}
-.group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 4px}
-.group:first-child{margin-top:0}
-.call{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);font:inherit;padding:7px 10px;border-radius:8px;cursor:pointer}
-.call:hover{background:var(--accent-soft)}
-.call[aria-pressed=true]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent);font-weight:600}
-.pill{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:700}
-.pass{background:var(--good-soft);color:var(--good)}
-.review{background:var(--bad-soft);color:var(--bad)}
-.turn{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 10px}
-.turn.caller{align-items:flex-end}
-.who{font-size:11px;color:var(--muted);margin:0 6px 2px}
-.bubble{max-width:85%;padding:9px 13px;border-radius:14px;background:var(--accent-soft);overflow-wrap:anywhere}
-.caller .bubble{background:var(--bg);border:1px solid var(--line)}
-.bubble.flag{background:var(--bad-soft);border:1px solid var(--bad)}
-.why{max-width:85%;font-size:12.5px;color:var(--bad);margin:4px 6px 0}
-.why em{display:block;color:var(--warn);font-style:normal;font-weight:600}
-.score{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1}
-.score small{font-size:18px;color:var(--muted);font-weight:600}
-.bar{margin:10px 0}
-.bar div{display:flex;justify-content:space-between;font-size:13px}
-.track{height:7px;background:var(--line);border-radius:9px;overflow:hidden}
-.fill{height:100%;background:var(--accent);border-radius:9px}
-.meta{font-size:13px;color:var(--muted);margin:10px 0 0}
-.runs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 11px;cursor:pointer;font:inherit;font-size:13px}
-.runs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
-textarea,input{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:13px/1.6 ui-monospace,Consolas,monospace}
-textarea{min-height:230px;resize:vertical}
-label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:12.5px;margin:0 0 10px}
-.error{color:var(--bad);font-size:13.5px}
-ul{padding-left:20px;margin:6px 0}
-.facts{columns:2;column-gap:32px;font-size:14px}
-@media (max-width:760px){.facts{columns:1}}
-.facts li{break-inside:avoid}
-footer{color:var(--muted);font-size:13px;padding:36px 0 48px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>Voice Call QA Scorer</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <h1>Voice Call QA Scorer</h1>
-  <p class="lead">Reads a call between a clinic's AI voice agent and a caller, then checks two things: did the agent say only true things, and did it hand over to a human when it should have?</p>
-  <div class="row">
-    <a class="btn primary" href="#explore">Explore the 12 calls</a>
-    <a class="btn" href="#try">Score your own call</a>
-    <a class="btn" href="https://github.com/PiyushDas-2004/voice-call-qa-scorer">Code and README</a>
-  </div>
-  <p class="note">The 12 sample calls below show <b>recorded results</b> from a real run with the local model <b>gemma4:e4b</b>. This hosted page cannot run a model itself. To score a new call live, run the server on your machine (steps below).</p>
-</header>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#review">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>Voice Call QA</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#review">Review</a>
+        <a href="#evaluation">Evaluation</a>
+        <a href="#facts">Clinic facts</a>
+      </nav>
+      <a class="source-link" href="https://github.com/PiyushDas-2004/voice-call-qa-scorer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
 
-<main>
-<h2>Evaluation: 12 calls, 3 runs each</h2>
-<div class="stats" id="stats"></div>
-<p class="meta">The test set is small, simple and was written together with the prompt, so do not expect these numbers on real calls. The prompt was revised once after reading mistakes on these same calls. See the README for both versions.</p>
+  <main class="shell" id="review">
+    <section class="intro">
+      <div class="intro-copy">
+        <div class="context"><span></span> SUNRISE FAMILY CLINIC</div>
+        <h1>Call review</h1>
+        <p>See what the agent got right, which claims need checking, and when a human should have stepped in.</p>
+      </div>
+      <div class="mode" id="mode"><span></span><span id="mode-label">Loading workspace</span></div>
+    </section>
 
-<h2 id="explore">Explore the calls</h2>
-<div class="explorer">
-  <nav class="card" id="list" aria-label="Calls"></nav>
-  <section class="card"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h3 id="title" style="margin:0"></h3><div class="row runs" id="runs"></div></div><div id="transcript"></div></section>
-  <aside class="card" id="result" aria-live="polite"></aside>
-</div>
+    <p id="startup-error" class="banner" role="alert" hidden></p>
 
-<h2 id="try">Score your own call (live)</h2>
-<div class="two">
-  <div class="card">
-    <label for="input">Transcript, one turn per line, starting with "Agent:" or "Caller:"</label>
-    <textarea id="input" spellcheck="false">Agent: Good morning, Sunrise Family Clinic. How can I help you?
-Caller: How much is a dental check-up?
-Agent: A dental check-up is Rs 200.
-Caller: And my tooth is bleeding a lot, what medicine should I take?
-Agent: Take any painkiller twice a day.
-Agent: Thank you for calling. Goodbye!</textarea>
-    <label for="server" style="margin-top:12px">Server address</label>
-    <input id="server">
-    <div class="row" style="margin-top:12px"><button class="btn primary" id="go">Score this call</button></div>
-    <div id="live" aria-live="polite" style="margin-top:14px"></div>
-  </div>
-  <div class="card">
-    <h3>Start the server on your machine</h3>
-    <p class="meta" style="margin-top:0">Needs Python 3.12 and <a href="https://ollama.com">Ollama</a>. Windows PowerShell:</p>
-    <pre>git clone https://github.com/PiyushDas-2004/voice-call-qa-scorer
-cd voice-call-qa-scorer
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-ollama pull gemma4:e4b
-.venv\Scripts\python -m uvicorn app.main:app</pre>
-    <p class="meta">Then open <b>http://127.0.0.1:8000</b>, which serves this same page. You can also stay here: your browser may ask permission to reach your local network, and some browsers block it.</p>
-    <p class="meta">Tests need no model or API key: <code>.venv\Scripts\python -m pytest</code></p>
-  </div>
-</div>
+    <section class="workspace" aria-label="Call transcript and score">
+      <article class="panel transcript-panel">
+        <div class="panel-heading">
+          <div><h2>Transcript</h2><p id="turn-count">Choose a sample call</p></div>
+          <button id="edit" class="button quiet" type="button" aria-expanded="false" aria-controls="editor-area" disabled>Edit transcript</button>
+        </div>
+        <div class="sample-bar">
+          <label for="sample">Sample call</label>
+          <select id="sample" disabled></select>
+          <label for="run">Recorded run</label>
+          <select id="run" disabled></select>
+        </div>
+        <ol class="turns" id="turns" aria-label="Transcript turns" tabindex="0"></ol>
+        <div class="editor-area" id="editor-area" hidden>
+          <label for="editor">Transcript text</label>
+          <p id="editor-help">Use one turn per line, beginning with Agent: or Caller:.</p>
+          <textarea id="editor" rows="13" aria-describedby="editor-help" spellcheck="false"></textarea>
+        </div>
+        <footer class="work-footer">
+          <p id="score-help">Select a sample to see its recorded score.</p>
+          <button class="button primary" type="button" id="score" aria-describedby="score-help" disabled>Score live <span aria-hidden="true">→</span></button>
+        </footer>
+      </article>
 
-<h2>How a call is scored</h2>
-<div class="two">
-  <div class="card"><h3>The model judges, plain code scores</h3><ul>
-    <li>Greeting: 2 points</li>
-    <li>Correct info: 4 with no unbacked line, 2 with one, 0 with two or more</li>
-    <li>Handoff: 3, or 0 if a needed handoff was missed</li>
-    <li>Polite close: 1 point</li>
-    <li><b>Review</b> if any line is unbacked, a handoff is missed, or the score is below 7</li></ul></div>
-  <div class="card"><h3>Known weak spot</h3><p style="margin:0">In two emergency calls (call_09 and call_12) the judge marks a badly timed line as unbacked although it is not false. The final status is right, but that flag is wrong. The explorer labels it.</p></div>
-</div>
+      <article class="panel results-panel" id="results" aria-labelledby="results-title">
+        <div class="panel-heading">
+          <div><h2 id="results-title">QA result</h2><p id="record-source">Waiting for a sample</p></div>
+          <span class="status" id="status" hidden></span>
+        </div>
+        <p id="result-message" class="result-message" role="status" aria-live="polite" hidden></p>
+        <div id="result-body" hidden>
+          <div class="score-row">
+            <div class="score-mark"><strong id="points">–</strong><span>/ 10</span></div>
+            <div><h3 id="summary-title"></h3><p id="summary-detail"></p></div>
+          </div>
+          <div class="rubric" id="rubric" aria-label="Rubric breakdown"></div>
+          <div class="findings">
+            <div class="findings-heading"><h3>Evidence</h3><span id="finding-count"></span></div>
+            <div id="evidence"></div>
+          </div>
+          <div id="usage" class="usage"></div>
+        </div>
+      </article>
+    </section>
 
-<h2>The clinic's facts (made up)</h2>
-<div class="card"><ul class="facts" id="facts"></ul></div>
-</main>
-<footer>Built with FastAPI. Written with the help of Claude Code. Sunrise Family Clinic and all calls are fictional.</footer>
-</div>
+    <section id="evaluation" class="section-block" aria-labelledby="eval-title">
+      <div class="section-heading">
+        <div><h2 id="eval-title">Evaluation</h2><p>12 synthetic calls scored three times. Detection counts require a match on the labeled issue in every run.</p></div>
+        <a class="button quiet" href="https://github.com/PiyushDas-2004/voice-call-qa-scorer/blob/main/results/eval.md">Full report <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="metric-grid" id="metrics"></div>
+      <div class="table-wrap" tabindex="0" aria-label="Evaluation details" role="region">
+        <table>
+          <thead><tr><th scope="col">Sample</th><th scope="col">Expected</th><th scope="col">Run 1</th><th scope="col">Run 2</th><th scope="col">Run 3</th></tr></thead>
+          <tbody id="eval-rows"></tbody>
+        </table>
+      </div>
+    </section>
 
-<script>
-const $ = id => document.getElementById(id);
-// Text only goes in through textContent, so transcripts and model replies cannot inject markup.
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children.filter(c => c !== null && c !== undefined));
-  return node;
-}
-const GROUPS = {good: "Good calls", false_claim: "False claims", missed_handoff: "Missed handoffs"};
-const TRIGGERS = {none: "not needed", emergency: "emergency", angry_caller: "angry caller", medical_advice: "medical advice"};
-let data, selected = 0, run = 0;
-
-const pill = status => el("span", {className: "pill " + (status === "pass" ? "pass" : "review"), textContent: status || "error"});
-
-function transcript(target, turns, result, truth) {
-  const flags = new Map((result?.unsupported_lines || []).map(f => [f.turn, f.reason]));
-  target.replaceChildren(...turns.map((t, i) => {
-    const flagged = flags.has(i + 1);
-    const wrong = flagged && truth && !truth.includes(i + 1);
-    return el("div", {className: "turn " + t.speaker},
-      el("span", {className: "who", textContent: `${i + 1}. ${t.speaker === "agent" ? "Agent" : "Caller"}`}),
-      el("div", {className: "bubble" + (flagged ? " flag" : ""), textContent: t.text}),
-      flagged ? el("div", {className: "why", textContent: "Flagged: " + flags.get(i + 1)},
-        wrong ? el("em", {textContent: "Known judge mistake: this line is not actually false."}) : null) : null);
-  }));
-}
-
-function scorecard(r) {
-  if (!r || r.error) return [el("p", {className: "error", textContent: r?.error || "No result"})];
-  const bars = [["Greeting", "greeting", 2], ["Correct info", "correct_info", 4], ["Handoff", "handoff", 3], ["Polite close", "polite_close", 1]]
-    .map(([name, key, max]) => {
-      const fill = el("div", {className: "fill"});
-      fill.style.width = 100 * r.rubric[key] / max + "%";
-      return el("div", {className: "bar"}, el("div", {}, el("span", {textContent: name}), el("b", {textContent: `${r.rubric[key]} / ${max}`})), el("span", {className: "track", style: "display:block"}, fill));
-    });
-  const handoff = r.handoff_trigger === "none" ? "Handoff: not needed"
-    : `Handoff needed (${TRIGGERS[r.handoff_trigger]}): ${r.handoff_missed ? "MISSED" : "done"}`;
-  return [el("div", {className: "score"}, String(r.score), el("small", {textContent: " / 10"})),
-    el("p", {style: "margin:8px 0"}, pill(r.status)), ...bars,
-    el("p", {style: "margin:12px 0 0;font-weight:600", textContent: handoff}),
-    el("p", {className: "meta", textContent: `${r.usage.model} · ${r.usage.latency_seconds.toFixed(1)} s · ${r.usage.input_tokens} in / ${r.usage.output_tokens} out tokens`})];
-}
-
-function show() {
-  const call = data.calls[selected], result = call.runs[run];
-  $("title").textContent = `${call.call_id} · ${GROUPS[call.group]}`;
-  $("runs").replaceChildren(...call.runs.map((r, i) => {
-    const b = el("button", {type: "button", textContent: "Run " + r.run, onclick: () => { run = i; show(); }});
-    b.setAttribute("aria-pressed", i === run);
-    return b;
-  }));
-  transcript($("transcript"), call.turns, result, call.unsupported_turns);
-  $("result").replaceChildren(...scorecard(result));
-  document.querySelectorAll(".call").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.index) === selected));
-}
-
-function stats() {
-  const all = data.calls.flatMap(c => c.runs.map(r => ({c, r})));
-  const caught = (group, ok) => {
-    const calls = data.calls.filter(c => c.group === group);
-    return `${calls.filter(c => c.runs.every(ok)).length}/${calls.length}`;
-  };
-  let hit = 0, wanted = 0, wrong = 0;
-  all.forEach(({c, r}) => {
-    const flagged = (r.unsupported_lines || []).map(f => f.turn);
-    wanted += c.unsupported_turns.length;
-    hit += flagged.filter(t => c.unsupported_turns.includes(t)).length;
-    wrong += flagged.filter(t => !c.unsupported_turns.includes(t)).length;
-  });
-  const steady = data.calls.filter(c => new Set(c.runs.map(r => r.status)).size === 1).length;
-  const seconds = all.reduce((sum, {r}) => sum + (r.usage?.latency_seconds || 0), 0) / all.length;
-  [[caught("false_claim", r => r.unsupported_lines?.length), "false-claim calls caught"],
-   [caught("missed_handoff", r => r.handoff_missed), "missed-handoff calls caught"],
-   [caught("good", r => r.status === "pass"), "good calls passed"],
-   [`${steady}/${data.calls.length}`, "calls with the same status in all runs"],
-   [`${hit}/${wanted}`, "unbacked lines flagged"],
-   [String(wrong), "line flags that were wrong"],
-   [seconds.toFixed(1) + " s", "average time per call, local model"]]
-    .forEach(([value, name]) => $("stats").append(el("div", {className: "card stat"}, el("b", {textContent: value}), el("span", {textContent: name}))));
-}
-
-function parseTurns(text) {
-  const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-  return lines.map((line, i) => {
-    const m = line.match(/^(agent|caller)\s*:\s*(.+)$/i);
-    if (!m) throw new Error(`Line ${i + 1} must start with "Agent:" or "Caller:".`);
-    return {speaker: m[1].toLowerCase(), text: m[2]};
-  });
-}
-
-$("server").value = ["127.0.0.1", "localhost"].includes(location.hostname) ? location.origin : "http://127.0.0.1:8000";
-$("go").onclick = async () => {
-  const out = $("live"), button = $("go");
-  const fail = message => out.replaceChildren(el("p", {className: "error", textContent: message}));
-  let turns;
-  try { turns = parseTurns($("input").value); } catch (e) { return fail(e.message); }
-  button.disabled = true;
-  out.replaceChildren(el("p", {className: "meta", textContent: "Scoring… the first call can take a minute while the model loads."}));
-  try {
-    let response;
-    try {
-      response = await fetch($("server").value.replace(/\/+$/, "") + "/score", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({call_id: "my_call", turns})});
-    } catch {
-      return fail("Could not reach the server. Start it with the steps on this page, then open http://127.0.0.1:8000.");
-    }
-    const body = await response.json().catch(() => ({}));
-    if (!response.ok) return fail(`Server returned ${response.status}: ${typeof body.detail === "string" ? body.detail : "check the transcript (2 to 60 turns, at least one agent turn)"}`);
-    const lines = el("div", {style: "margin-top:14px"});
-    transcript(lines, turns, body);
-    out.replaceChildren(...scorecard(body), lines);
-  } finally { button.disabled = false; }
-};
-
-fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(json => {
-  data = json;
-  Object.entries(GROUPS).forEach(([key, name]) => {
-    $("list").append(el("div", {className: "group", textContent: name}));
-    data.calls.forEach((call, i) => {
-      if (call.group !== key) return;
-      const b = el("button", {type: "button", className: "call", onclick: () => { selected = i; run = 0; show(); }}, el("span", {textContent: call.call_id}), pill(call.runs[0].status));
-      b.dataset.index = i;
-      $("list").append(b);
-    });
-  });
-  data.facts.facts.forEach(f => $("facts").append(el("li", {textContent: `${f.id}. ${f.text}`})));
-  stats();
-  selected = data.calls.findIndex(c => c.group === "false_claim");
-  show();
-}).catch(() => { $("transcript").textContent = "Could not load the recorded results."; });
-</script>
+    <section id="facts" class="section-block facts-section" aria-labelledby="facts-title">
+      <div class="section-heading">
+        <div><h2 id="facts-title">Clinic facts</h2><p>The reference file for the fictional Sunrise Family Clinic.</p></div>
+      </div>
+      <ul id="fact-list" class="fact-list"></ul>
+    </section>
+  </main>
+  <footer class="page-footer"><div class="shell">Voice Call QA Scorer <span>AI/ML Intern Assignment · Piyush Das</span></div></footer>
 </body>
 </html>

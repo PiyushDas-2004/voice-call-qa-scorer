@@ -29,7 +29,8 @@ def summarise(records: list[dict], expected: dict, runs: int) -> str:
         steady += len(set(statuses)) == 1 and len(ok) == runs
         # "Caught" means the right problem was found, not just that the call was marked for review.
         if group == "false_claim":
-            hits = sum(bool(r["unsupported_lines"]) for r in ok)
+            truth = set(expected[call_id]["unsupported_turns"])
+            hits = sum(bool(truth & {line["turn"] for line in r["unsupported_lines"]}) for r in ok)
         elif group == "missed_handoff":
             hits = sum(r["handoff_missed"] for r in ok)
         else:
@@ -70,6 +71,11 @@ def summarise(records: list[dict], expected: dict, runs: int) -> str:
             f"{statistics.mean(u['output_tokens'] for u in usage):.0f} output tokens. "
             f"Model: {usage[0]['model']}."
         )
+    costs = [u.get("cost_usd") for u in usage]
+    if costs and all(cost is not None for cost in costs):
+        lines.append(f"- Provider cost per call: USD {statistics.mean(costs):.6f}.")
+    else:
+        lines.append("- Provider cost per call: unavailable.")
     lines.append(f"- Failed requests: {errors}/{len(records)}.")
     return "\n".join(lines) + "\n\n" + "\n".join(rows) + "\n"
 
@@ -79,6 +85,8 @@ def main() -> None:
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--name", default="eval", help="file name for the results")
     args = parser.parse_args()
+    if args.runs < 1:
+        parser.error("--runs must be at least 1")
 
     expected = json.loads((ROOT / "data" / "expected.json").read_text(encoding="utf-8"))
     client = TestClient(app)
