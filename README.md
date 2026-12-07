@@ -4,7 +4,9 @@ A FastAPI service that reviews a transcript from Vaani, the voice agent for the 
 
 [Open the hosted scorer](https://voice-call-qa-scorer.vercel.app/) · [Replay the recorded demo](https://piyushdas-2004.github.io/voice-call-qa-scorer/) · [Read the latest evaluation](results/eval.md)
 
-To try your own call, open the hosted scorer, choose **Edit transcript**, and paste a synthetic or redacted conversation with `Agent:` and `Caller:` labels. Choose **Score live** to submit it. If the hosted model is unavailable, the API returns a provisional result for review. **Recorded run** lets you compare the saved evaluation results.
+To try your own call, open the hosted scorer, choose **Edit transcript**, and paste a synthetic or redacted conversation with `Agent:` and `Caller:` labels. Choose **Score live** to submit it. **Recorded run** lets you compare the saved evaluation results.
+
+**Hosted model status.** The public deployment currently returns provisional reviews for new transcripts while its Gemini credential is pending. **Recorded run** shows the saved Gemma evaluations, and you can run the full judge locally with Ollama.
 
 ## Run locally
 
